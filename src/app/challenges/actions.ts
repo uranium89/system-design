@@ -9,8 +9,10 @@ import {
   getAttemptById,
   saveDraftGraph,
 } from "@/db/repositories/attempts";
+import { finalizeAttemptScore } from "@/db/repositories/scores";
 import { loadCurriculum } from "@/domain/content/load";
 import { parseDesignGraph } from "@/domain/graph/schema";
+import { evaluateDesign } from "@/domain/scoring/evaluate";
 import { EMPTY_GRAPH, type DesignGraph } from "@/domain/graph/types";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -107,4 +109,79 @@ export async function saveGraph(input: {
 
   revalidatePath(`/challenges/${attempt.challengeId}`);
   return { ok: true, savedAt };
+}
+
+export async function submitAttempt(input: {
+  attemptId: string;
+}): Promise<
+  | { ok: true; scoreTotal: number }
+  | { ok: false; error: "unauthenticated" | "forbidden" | "not_found" | "empty_design" | "conflict" | "invalid" }
+> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+
+  const attempt = await getAttemptById(input.attemptId);
+  if (!attempt) return { ok: false, error: "not_found" };
+  if (attempt.userId !== user.id) return { ok: false, error: "forbidden" };
+  if (attempt.status !== "draft") return { ok: false, error: "conflict" };
+
+  const curriculum = await loadCurriculum();
+  const challenge = curriculum.challengeById.get(attempt.challengeId);
+  if (!challenge || challenge.rubric.version !== attempt.rubricVersion) {
+    return { ok: false, error: "invalid" };
+  }
+
+  let graph: DesignGraph;
+  try {
+    graph = normalizeStoredGraph(attempt.graph);
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+  if (graph.nodes.length === 0) return { ok: false, error: "empty_design" };
+
+  const score = evaluateDesign(graph, {
+    version: attempt.rubricVersion,
+    checks: challenge.rubric.checks,
+  });
+
+  const finalized = await finalizeAttemptScore({
+    attemptId: attempt.id,
+    total: score.total,
+    maxTotal: score.maxTotal,
+    rubricVersion: score.rubricVersion,
+    checks: score.checks,
+  });
+
+  if (!finalized) return { ok: false, error: "conflict" };
+
+  revalidatePath("/challenges");
+  revalidatePath(`/challenges/${attempt.challengeId}`);
+  return { ok: true, scoreTotal: score.total };
+}
+
+export async function startRetry(input: {
+  attemptId: string;
+}): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+
+  const attempt = await getAttemptById(input.attemptId);
+  if (!attempt) return { ok: false, error: "not_found" };
+  if (attempt.userId !== user.id) return { ok: false, error: "forbidden" };
+
+  const curriculum = await loadCurriculum();
+  const challenge = curriculum.challengeById.get(attempt.challengeId);
+  if (!challenge) return { ok: false, error: "invalid" };
+
+  const draft = await findDraftAttempt(user.id, attempt.challengeId);
+  if (draft) return { ok: true, attemptId: draft.id };
+
+  const created = await createDraftAttempt({
+    userId: user.id,
+    challengeId: attempt.challengeId,
+    rubricVersion: challenge.rubric.version,
+  });
+
+  revalidatePath(`/challenges/${attempt.challengeId}`);
+  return { ok: true, attemptId: created.id };
 }

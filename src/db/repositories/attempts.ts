@@ -107,3 +107,17 @@ export async function saveDraftGraph(
 
   return row ? row.updatedAt.toISOString() : null;
 }
+
+export async function findLatestAttempt(
+  userId: string,
+  challengeId: string,
+): Promise<AttemptRow | null> {
+  const [row] = await getDb()
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.userId, userId), eq(attempts.challengeId, challengeId)))
+    .orderBy(desc(attempts.createdAt))
+    .limit(1);
+
+  return row ? toRow(row) : null;
+}

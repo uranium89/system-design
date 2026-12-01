@@ -140,6 +140,21 @@ export async function countDraftAttempts(userId: string, challengeId: string): P
   }
 }
 
+export async function countScoresForUser(userId: string): Promise<number> {
+  const sql = client();
+  try {
+    const rows = await sql<{ count: string }[]>`
+      select count(*)::text as count
+      from attempt_scores s
+      join attempts a on a.id = s.attempt_id
+      where a.user_id = ${userId}
+    `;
+    return Number(rows[0]?.count ?? "0");
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
 export async function deleteUser(userId: string): Promise<void> {
   const sql = client();
   try {

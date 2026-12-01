@@ -7,7 +7,11 @@ import { notFound } from "next/navigation";
 import { getAttemptForEditing } from "@/app/challenges/actions";
 import { CanvasShell } from "@/components/canvas/canvas-shell";
 import { buttonVariants } from "@/components/ui/button";
-import { createDraftAttempt, findDraftAttempt } from "@/db/repositories/attempts";
+import {
+  createDraftAttempt,
+  findDraftAttempt,
+  findLatestAttempt,
+} from "@/db/repositories/attempts";
 import { loadCurriculum } from "@/domain/content/load";
 import { requireUser } from "@/lib/auth/session";
 
@@ -33,15 +37,40 @@ export default async function DesignPage({
   const challenge = curriculum.challengeById.get(challengeId);
   if (!challenge) notFound();
 
-  const draft =
-    (await findDraftAttempt(user.id, challenge.id)) ??
-    (await createDraftAttempt({
-      userId: user.id,
-      challengeId: challenge.id,
-      rubricVersion: challenge.rubric.version,
-    }));
+  let attempt = await findDraftAttempt(user.id, challenge.id);
 
-  const editing = await getAttemptForEditing({ attemptId: draft.id });
+  if (!attempt) {
+    const latest = await findLatestAttempt(user.id, challenge.id);
+    if (latest && latest.status !== "draft") {
+      return (
+        <div className="flex flex-col gap-4">
+          <h1 className="text-display font-semibold tracking-tight">{challenge.title}</h1>
+          <p className="text-body text-muted-foreground">
+            This attempt has been submitted and is read-only.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/challenges/${challenge.id}/attempts/${latest.id}`}
+              prefetch={false}
+              className={buttonVariants({ size: "md" })}
+            >
+              View report
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
+    attempt =
+      latest ??
+      (await createDraftAttempt({
+        userId: user.id,
+        challengeId: challenge.id,
+        rubricVersion: challenge.rubric.version,
+      }));
+  }
+
+  const editing = await getAttemptForEditing({ attemptId: attempt.id });
   if (!editing.ok) notFound();
 
   if (editing.attempt.status !== "draft") {
@@ -67,6 +96,7 @@ export default async function DesignPage({
   return (
     <CanvasShell
       attemptId={editing.attempt.id}
+      challengeId={challenge.id}
       initialGraph={editing.attempt.graph}
       challengeTitle={challenge.title}
     />
