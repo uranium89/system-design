@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/uranium89/system-design/compare/v1.1.0...v1.2.0) (2026-12-01)
+
+
+### Features
+
+* **auth:** add GitHub sign-in, profiles and protected settings ([2ca3cf8](https://github.com/uranium89/system-design/commit/2ca3cf8796c171d55f347ffe3312b31a41da003c))
+
 # [1.1.0](https://github.com/uranium89/system-design/compare/v1.0.0...v1.1.0) (2026-12-01)
 
 
