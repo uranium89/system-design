@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/uranium89/system-design/compare/v1.8.0...v1.9.0) (2026-12-01)
+
+
+### Features
+
+* **dashboard:** add competency mastery and readiness ([4f0b352](https://github.com/uranium89/system-design/commit/4f0b352978c83d5153cf7bda2f4dc8e7e86700a1))
+
 # [1.8.0](https://github.com/uranium89/system-design/compare/v1.7.0...v1.8.0) (2026-12-01)
 
 
