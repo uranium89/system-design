@@ -1,0 +1,75 @@
+{
+  "id": "url-shortener",
+  "title": "Design a URL shortener",
+  "difficulty": "core",
+  "estimatedMinutes": 35,
+  "competencies": ["storage", "scalability", "api", "reliability"],
+  "requirements": [
+    "Create a short link for a long URL and return it in under 200 ms.",
+    "Redirect a short code to its original URL with a p99 under 100 ms.",
+    "Keep links for at least five years.",
+    "Serve 10,000 redirects per second at peak."
+  ],
+  "targets": [
+    { "label": "Peak redirects", "value": "10,000 / second" },
+    { "label": "p99 redirect latency", "value": "100 ms" },
+    { "label": "Link retention", "value": "5 years" }
+  ],
+  "constraints": [
+    "Short codes are 7 characters and must not be guessable in sequence.",
+    "A link may be deleted by its owner; a deleted link must stop redirecting.",
+    "No third-party redirect service may sit on the hot path."
+  ],
+  "rubric": {
+    "version": "1.0.0",
+    "checks": [
+      {
+        "id": "gateway",
+        "kind": "requires-node",
+        "points": 10,
+        "description": "Route public traffic through an API gateway.",
+        "nodeKind": "gateway",
+        "minCount": 1
+      },
+      {
+        "id": "shorten-service",
+        "kind": "requires-node",
+        "points": 20,
+        "description": "Provide a service that creates short links.",
+        "nodeKind": "service",
+        "minCount": 1
+      },
+      {
+        "id": "hot-cache",
+        "kind": "requires-node",
+        "points": 20,
+        "description": "Cache hot redirects so most reads never reach the database.",
+        "nodeKind": "cache",
+        "minCount": 1
+      },
+      {
+        "id": "link-store",
+        "kind": "requires-node",
+        "points": 25,
+        "description": "Persist the code-to-URL mapping in a database.",
+        "nodeKind": "database",
+        "minCount": 1
+      },
+      {
+        "id": "service-to-cache",
+        "kind": "requires-edge",
+        "points": 15,
+        "description": "Connect the shortening service directly to the cache.",
+        "fromKind": "service",
+        "toKind": "cache"
+      },
+      {
+        "id": "no-third-party",
+        "kind": "forbids-node",
+        "points": 10,
+        "description": "Do not put a third-party redirector on the hot path.",
+        "nodeKind": "external"
+      }
+    ]
+  }
+}

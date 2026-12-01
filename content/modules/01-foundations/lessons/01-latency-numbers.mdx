@@ -1,0 +1,60 @@
+---
+order: 1
+title: "Latency numbers every engineer should know"
+summary: "A working set of orders of magnitude for memory, disk, network and cache."
+minutes: 6
+competencies: ["scalability", "caching"]
+---
+
+## Why the numbers matter
+
+A design review often turns on one question: is this call cheap or expensive? You do not need
+exact figures, only the right order of magnitude. Being off by 1000x is how a design that looks
+fine on a whiteboard falls over in production.
+
+### The three tiers
+
+Think in three tiers rather than memorising a table:
+
+1. **In-process** — nanoseconds. Reading a variable, walking an array.
+2. **Same machine or same rack** — microseconds to a millisecond. Memory cache, local SSD.
+3. **Across the network** — milliseconds and up. Another service, another region.
+
+```text
+L1 cache reference                  ~1 ns
+Main memory reference             ~100 ns
+Read 1 MB sequentially from SSD     ~1 ms
+Round trip within the same region   ~0.5 ms
+Round trip across continents        ~150 ms
+```
+
+<Callout variant="tradeoff">
+A cache turns a 10 ms database read into a 1 ms cache read, but it adds a second copy of the
+truth. Every cache needs an invalidation story before it earns its place.
+</Callout>
+
+### A read path, end to end
+
+<Diagram caption="A request that hits a cache before the database">
+```text
+client -> gateway -> service -> cache
+                              -> database (on a miss)
+```
+</Diagram>
+
+## What to memorise
+
+| Operation | Order of magnitude | Design consequence |
+| --- | --- | --- |
+| Memory read | 100 ns | Cheap to repeat |
+| SSD read | 100 µs | Batch when possible |
+| Same-region RPC | 1 ms | Fine per request, costly in a loop |
+| Cross-region RPC | 100 ms | Avoid on the critical path |
+
+> If a page needs 20 sequential cross-region calls, the latency budget is gone before the first
+> byte of HTML is written.
+
+## Check yourself
+
+- Why is a same-region RPC acceptable once but dangerous in a loop?
+- Which is faster to change later: a cache or a database index?
