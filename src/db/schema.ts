@@ -1,6 +1,9 @@
 import type { AdapterAccountType } from "next-auth/adapters";
+import { sql } from "drizzle-orm";
 import {
+  index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -84,4 +87,27 @@ export const lessonProgress = pgTable(
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.lessonId] })],
+);
+
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    challengeId: text("challenge_id").notNull(),
+    rubricVersion: text("rubric_version").notNull(),
+    status: text("status").notNull().default("draft"),
+    graph: jsonb("graph").$type<unknown>().notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    index("attempts_user_idx").on(table.userId),
+    uniqueIndex("attempts_one_draft_per_challenge")
+      .on(table.userId, table.challengeId)
+      .where(sql`${table.status} = 'draft'`),
+  ],
 );

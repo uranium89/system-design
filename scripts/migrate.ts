@@ -11,9 +11,15 @@ function loadLocalEnv(): void {
   if (process.env.DATABASE_URL || !existsSync(".env.local")) return;
   for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
     const match = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-    if (match?.[1] && match[2] !== undefined && !process.env[match[1]]) {
-      process.env[match[1]] = match[2];
-    }
+    if (!match?.[1] || match[2] === undefined || process.env[match[1]]) continue;
+
+    let value = match[2];
+    const quoted =
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")));
+    if (quoted) value = value.slice(1, -1);
+    process.env[match[1]] = value;
   }
 }
 
