@@ -129,3 +129,14 @@ export const attemptScores = pgTable(
   },
   (table) => [check("attempt_scores_total_range", sql`${table.total} between 0 and 100`)],
 );
+
+export const designShares = pgTable("design_shares", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  attemptId: uuid("attempt_id")
+    .notNull()
+    .unique()
+    .references(() => attempts.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+});

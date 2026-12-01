@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import {
@@ -10,6 +11,7 @@ import {
   saveDraftGraph,
 } from "@/db/repositories/attempts";
 import { finalizeAttemptScore } from "@/db/repositories/scores";
+import { createShare, revokeShare } from "@/db/repositories/shares";
 import { loadCurriculum } from "@/domain/content/load";
 import { parseDesignGraph } from "@/domain/graph/schema";
 import { evaluateDesign } from "@/domain/scoring/evaluate";
@@ -184,4 +186,36 @@ export async function startRetry(input: {
 
   revalidatePath(`/challenges/${attempt.challengeId}`);
   return { ok: true, attemptId: created.id };
+}
+
+export async function createShareLink(input: {
+  attemptId: string;
+}): Promise<{ ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "not_scored" }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+
+  const attempt = await getAttemptById(input.attemptId);
+  if (!attempt || attempt.userId !== user.id) return { ok: false, error: "forbidden" };
+  if (attempt.status !== "scored") return { ok: false, error: "not_scored" };
+
+  const share = await createShare(attempt.id);
+  const headerList = await headers();
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "localhost:3000";
+  const proto = headerList.get("x-forwarded-proto") ?? "http";
+  const origin = process.env.APP_URL ?? `${proto}://${host}`;
+
+  return { ok: true, url: `${origin}/s/${share.token}` };
+}
+
+export async function revokeShareLink(input: {
+  attemptId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+
+  const attempt = await getAttemptById(input.attemptId);
+  if (!attempt || attempt.userId !== user.id) return { ok: false, error: "forbidden" };
+
+  await revokeShare(attempt.id);
+  return { ok: true };
 }
