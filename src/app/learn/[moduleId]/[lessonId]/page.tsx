@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 
 import { LessonNav } from "@/components/content/lesson-nav";
+import { CompleteButton } from "@/components/progress/complete-button";
 import { mdxComponents } from "@/components/content/mdx";
 import { Prose } from "@/components/content/prose";
 import { Toc } from "@/components/content/toc";
+import { listCompletedLessonIds } from "@/db/repositories/progress";
 import { loadCurriculum } from "@/domain/content/load";
+import { getCurrentUser } from "@/lib/auth/session";
 import { readingTimeMinutes } from "@/lib/content/reading-time";
 import { extractToc } from "@/lib/content/toc";
 import { remarkHeadingIds } from "@/lib/content/remark-heading-ids";
@@ -42,6 +45,9 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
 
   const toc = extractToc(lesson.body);
   const minutes = readingTimeMinutes(lesson.body);
+  const user = await getCurrentUser();
+  const completedIds = user ? await listCompletedLessonIds(user.id) : new Set<string>();
+  const isCompleted = completedIds.has(lesson.id);
   const index = courseModule.lessons.findIndex((item) => item.id === lesson.id);
   const previous = index > 0 ? courseModule.lessons[index - 1] : undefined;
   const next = index >= 0 && index < courseModule.lessons.length - 1 ? courseModule.lessons[index + 1] : undefined;
@@ -75,6 +81,20 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
               </li>
             ))}
           </ul>
+          <div className="mt-2">
+            {user ? (
+              <CompleteButton lessonId={lesson.id} initialCompleted={isCompleted} />
+            ) : (
+              <Link
+                href={`/signin?callbackUrl=${encodeURIComponent(
+                  `/learn/${courseModule.id}/${resolved.lessonId}`,
+                )}`}
+                className="rounded-small text-body underline"
+              >
+                Sign in to track progress
+              </Link>
+            )}
+          </div>
         </header>
 
         <Prose className="mt-6">

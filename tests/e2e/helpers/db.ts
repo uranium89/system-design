@@ -114,6 +114,19 @@ export async function countSessions(userId: string): Promise<number> {
   }
 }
 
+export async function countLessonProgress(userId: string, lessonId: string): Promise<number> {
+  const sql = client();
+  try {
+    const rows = await sql<{ count: string }[]>`
+      select count(*)::text as count from lesson_progress
+      where user_id = ${userId} and lesson_id = ${lessonId}
+    `;
+    return Number(rows[0]?.count ?? "0");
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
 export async function deleteUser(userId: string): Promise<void> {
   const sql = client();
   try {

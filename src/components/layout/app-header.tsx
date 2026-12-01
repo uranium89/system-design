@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
+import { StreakBadge } from "@/components/progress/streak-badge";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentStreak } from "@/lib/progress/current-streak";
 
 function initials(displayName: string): string {
   return displayName
@@ -15,6 +17,7 @@ function initials(displayName: string): string {
 
 export async function AppHeader() {
   const user = await getCurrentUser();
+  const streak = user ? await getCurrentStreak(user.id) : null;
 
   return (
     <header className="border-b border-border bg-surface">
@@ -24,7 +27,9 @@ export async function AppHeader() {
         </Link>
 
         {user ? (
-          <details className="relative">
+          <div className="flex items-center gap-3">
+            {streak ? <StreakBadge current={streak.current} /> : null}
+            <details className="relative">
             <summary
               aria-label="Account menu"
               className="flex cursor-pointer list-none items-center gap-2 rounded-small px-2 py-1 hover:bg-muted"
@@ -52,7 +57,8 @@ export async function AppHeader() {
                 </Button>
               </form>
             </div>
-          </details>
+            </details>
+          </div>
         ) : (
           <Link href="/signin" prefetch={false} className="rounded-small text-body underline">
             Sign in

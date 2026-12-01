@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ProgressBar } from "@/components/progress/progress-bar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { listCompletedLessonIds } from "@/db/repositories/progress";
 import { loadCurriculum } from "@/domain/content/load";
+import { summarizeModuleProgress } from "@/domain/progress/module-progress";
+import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Learn",
@@ -10,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default async function LearnPage() {
-  const curriculum = await loadCurriculum();
+  const [curriculum, user] = await Promise.all([loadCurriculum(), getCurrentUser()]);
+  const completed = user ? await listCompletedLessonIds(user.id) : new Set<string>();
 
   return (
     <div className="flex flex-col gap-section">
@@ -25,6 +30,11 @@ export default async function LearnPage() {
       <ol className="grid gap-4 sm:grid-cols-2">
         {curriculum.modules.map((courseModule) => {
           const minutes = courseModule.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+          const progress = summarizeModuleProgress(
+            courseModule.lessons.map((lesson) => lesson.id),
+            completed,
+          );
+
           return (
             <li key={courseModule.id}>
               <Card className="flex h-full flex-col">
@@ -38,9 +48,14 @@ export default async function LearnPage() {
                 </CardTitle>
                 <CardDescription className="mt-1">{courseModule.summary}</CardDescription>
                 <p className="mt-3 text-caption text-muted-foreground">
-                  {courseModule.lessons.length} lesson{courseModule.lessons.length === 1 ? "" : "s"} · {minutes}{" "}
-                  min
+                  {courseModule.lessons.length} lesson
+                  {courseModule.lessons.length === 1 ? "" : "s"} · {minutes} min
                 </p>
+                {user ? (
+                  <div className="mt-2">
+                    <ProgressBar {...progress} />
+                  </div>
+                ) : null}
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Competencies">
                   {courseModule.competencies.map((competency) => (
                     <li
