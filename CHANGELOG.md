@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/uranium89/system-design/compare/v1.5.0...v1.5.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Next.js to 15.5.29 to clear the Vercel security gate ([#19](https://github.com/uranium89/system-design/issues/19)) ([f298438](https://github.com/uranium89/system-design/commit/f2984381e3dbda8d020f2eadc7a5f5c482547691))
+
 # [1.5.0](https://github.com/uranium89/system-design/compare/v1.4.0...v1.5.0) (2026-12-01)
 
 
