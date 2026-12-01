@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/uranium89/system-design/compare/v1.2.0...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* **learn:** add curriculum browsing and lesson reader ([22ebdcd](https://github.com/uranium89/system-design/commit/22ebdcd1a1c26fff70d8ac9abd391b410d522a1e))
+
 # [1.2.0](https://github.com/uranium89/system-design/compare/v1.1.0...v1.2.0) (2026-12-01)
 
 
