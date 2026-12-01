@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/uranium89/system-design/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+
+### Features
+
+* **progress:** track lesson completion, module progress and streak ([4e429b1](https://github.com/uranium89/system-design/commit/4e429b1936893f66d98aeb91662ee873e7927b06))
+
 # [1.3.0](https://github.com/uranium89/system-design/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 
