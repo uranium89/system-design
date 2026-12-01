@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/uranium89/system-design/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+
+### Features
+
+* **challenges:** add catalog, brief and draft attempts ([8bfd48f](https://github.com/uranium89/system-design/commit/8bfd48f7e088e0fa458c35bfc3bc306a4e3f10ff))
+
 # [1.4.0](https://github.com/uranium89/system-design/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 
