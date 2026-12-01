@@ -1,3 +1,17 @@
+# [1.1.0](https://github.com/uranium89/system-design/compare/v1.0.0...v1.1.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **content:** align url-shortener competencies with the challenge filters ([9910b78](https://github.com/uranium89/system-design/commit/9910b78a6dfa6a2b6676a1c76dcedc9fa875f372))
+* **foundation:** stop prefetching routes that do not exist yet ([36031c6](https://github.com/uranium89/system-design/commit/36031c658f645cc0d564c028273ade9a099e9ce5))
+
+
+### Features
+
+* **content:** add typed curriculum model, loader and validation ([3f58b89](https://github.com/uranium89/system-design/commit/3f58b89b3e467b98b3be11cdc489b505a463aa3d))
+* **foundation:** scaffold Next.js app, design tokens, CI and release pipeline ([4e329ff](https://github.com/uranium89/system-design/commit/4e329ff1dfc2117d30a120c29517eeeb06776cba))
+
 # 1.0.0 (2026-12-01)
 
 
