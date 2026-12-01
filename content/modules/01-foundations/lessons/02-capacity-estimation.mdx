@@ -1,0 +1,43 @@
+---
+order: 2
+title: "Back-of-the-envelope capacity estimation"
+summary: "Turn users, writes and retention into storage, throughput and a first bottleneck."
+minutes: 8
+competencies: ["scalability", "storage"]
+---
+
+## Start from a user action
+
+Capacity numbers are only meaningful when they are tied to a user action. "10 million users" says
+nothing; "each user creates 3 links per day" says almost everything.
+
+### A worked estimate
+
+Assume 1 million daily users, 3 writes per user per day, and 5 years of retention.
+
+```text
+writes/day   = 1,000,000 * 3          = 3,000,000
+writes/sec   = 3,000,000 / 86,400     ≈ 35
+row size     = 1 KB
+storage      = 3,000,000 * 365 * 5 * 1 KB ≈ 5.5 TB
+```
+
+Thirty-five writes per second is small. The interesting number is 5.5 TB: it decides whether one
+database is enough and how painful a backfill will be.
+
+<Callout variant="warning">
+Reads usually dominate writes by 10x to 100x. Estimate both, then design for the larger one.
+</Callout>
+
+## The estimate is a decision tool
+
+| Result | Decision it drives |
+| --- | --- |
+| Writes under 100/sec | One primary database is enough |
+| Storage over 1 TB | Plan partitioning and archival early |
+| Read:write over 50:1 | Cache before adding replicas |
+
+## Check yourself
+
+- Which number changes your design more: 35 writes/sec or 5.5 TB of storage?
+- What would you measure first in production to confirm the estimate?

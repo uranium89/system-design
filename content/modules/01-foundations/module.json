@@ -1,0 +1,7 @@
+{
+  "id": "01-foundations",
+  "order": 1,
+  "title": "Foundations",
+  "summary": "The numbers, primitives and trade-offs that every later design assumes.",
+  "competencies": ["scalability", "api", "storage"]
+}
