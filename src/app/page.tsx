@@ -25,10 +25,10 @@ export default function HomePage() {
           cache, queue, or replica — no black-box grade.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/learn" className={buttonVariants({ size: "md" })}>
+          <Link href="/learn" prefetch={false} className={buttonVariants({ size: "md" })}>
             Start learning
           </Link>
-          <Link href="/challenges" className={buttonVariants({ variant: "secondary", size: "md" })}>
+          <Link href="/challenges" prefetch={false} className={buttonVariants({ variant: "secondary", size: "md" })}>
             Open a challenge
           </Link>
         </div>
