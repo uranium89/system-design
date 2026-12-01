@@ -3,7 +3,7 @@
   "title": "Design a URL shortener",
   "difficulty": "core",
   "estimatedMinutes": 35,
-  "competencies": ["storage", "caching", "scalability", "api"],
+  "competencies": ["storage", "scalability", "api", "reliability"],
   "requirements": [
     "Create a short link for a long URL and return it in under 200 ms.",
     "Redirect a short code to its original URL with a p99 under 100 ms.",
