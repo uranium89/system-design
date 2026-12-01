@@ -20,6 +20,7 @@ import { addNode, connect, moveNode, removeNode } from "@/domain/graph/mutate";
 import type { DesignGraph, GraphNode } from "@/domain/graph/types";
 
 import { CanvasToolbar } from "./canvas-toolbar";
+import { SubmitButton } from "./submit-button";
 import { DesignNodeView, type DesignNodeType } from "./design-node";
 import { NodePalette } from "./node-palette";
 import { useAutosave } from "./use-autosave";
@@ -70,10 +71,12 @@ function defaultLabel(kind: NodeKind): string {
 
 function CanvasInner({
   attemptId,
+  challengeId,
   initialGraph,
   challengeTitle,
 }: {
   attemptId: string;
+  challengeId: string;
   initialGraph: DesignGraph;
   challengeTitle: string;
 }) {
@@ -249,9 +252,16 @@ function CanvasInner({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-heading font-semibold">{challengeTitle}</h1>
-        <p className="text-caption text-muted-foreground">Design canvas</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-heading font-semibold">{challengeTitle}</h1>
+          <p className="text-caption text-muted-foreground">Design canvas</p>
+        </div>
+        <SubmitButton
+          attemptId={attemptId}
+          challengeId={challengeId}
+          disabled={autosave.status === "saving"}
+        />
       </div>
 
       <CanvasToolbar
@@ -405,6 +415,7 @@ function CanvasInner({
 
 export function CanvasShell(props: {
   attemptId: string;
+  challengeId: string;
   initialGraph: DesignGraph;
   challengeTitle: string;
 }) {

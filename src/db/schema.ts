@@ -1,6 +1,7 @@
 import type { AdapterAccountType } from "next-auth/adapters";
 import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -11,6 +12,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import type { CheckResult } from "@/domain/scoring/types";
 
 export const users = pgTable(
   "users",
@@ -110,4 +113,19 @@ export const attempts = pgTable(
       .on(table.userId, table.challengeId)
       .where(sql`${table.status} = 'draft'`),
   ],
+);
+
+export const attemptScores = pgTable(
+  "attempt_scores",
+  {
+    attemptId: uuid("attempt_id")
+      .primaryKey()
+      .references(() => attempts.id, { onDelete: "cascade" }),
+    total: integer("total").notNull(),
+    maxTotal: integer("max_total").notNull().default(100),
+    rubricVersion: text("rubric_version").notNull(),
+    checks: jsonb("checks").$type<CheckResult[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [check("attempt_scores_total_range", sql`${table.total} between 0 and 100`)],
 );
