@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/uranium89/system-design/compare/v1.7.0...v1.8.0) (2026-12-01)
+
+
+### Features
+
+* **feedback:** submit designs, store scores and show the report ([c281f60](https://github.com/uranium89/system-design/commit/c281f60f891f855fc002ab7dd315e1ee9c122a3a))
+
 # [1.7.0](https://github.com/uranium89/system-design/compare/v1.6.0...v1.7.0) (2026-12-01)
 
 
