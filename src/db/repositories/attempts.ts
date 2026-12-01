@@ -91,3 +91,19 @@ export async function getAttemptById(attemptId: string): Promise<AttemptRow | nu
   const [row] = await getDb().select().from(attempts).where(eq(attempts.id, attemptId)).limit(1);
   return row ? toRow(row) : null;
 }
+
+export async function saveDraftGraph(
+  attemptId: string,
+  userId: string,
+  graph: unknown,
+): Promise<string | null> {
+  const [row] = await getDb()
+    .update(attempts)
+    .set({ graph, updatedAt: new Date() })
+    .where(
+      and(eq(attempts.id, attemptId), eq(attempts.userId, userId), eq(attempts.status, "draft")),
+    )
+    .returning({ updatedAt: attempts.updatedAt });
+
+  return row ? row.updatedAt.toISOString() : null;
+}
