@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/uranium89/system-design/compare/v1.6.0...v1.7.0) (2026-12-01)
+
+
+### Features
+
+* **scoring:** add the rule-based design scoring engine ([7c05b9c](https://github.com/uranium89/system-design/commit/7c05b9cf9b96b34cf1e4846b4575d4f94c43ca67))
+
 # [1.6.0](https://github.com/uranium89/system-design/compare/v1.5.1...v1.6.0) (2026-12-01)
 
 
