@@ -1,5 +1,6 @@
 import { loadCurriculum } from "../src/domain/content/load";
 import { ContentValidationError } from "../src/domain/content/validate";
+import { lintRubric } from "./rubric-lint";
 
 async function main(): Promise<void> {
   try {
@@ -20,7 +21,17 @@ async function main(): Promise<void> {
       })),
     );
 
-    process.exitCode = 0;
+    let failed = false;
+    for (const challenge of curriculum.challenges) {
+      const { errors, warnings } = lintRubric(challenge);
+      for (const warning of warnings) console.warn(`warning: ${warning}`);
+      for (const error of errors) {
+        console.error(`error: ${error}`);
+        failed = true;
+      }
+    }
+
+    process.exitCode = failed ? 1 : 0;
   } catch (error) {
     if (error instanceof ContentValidationError) {
       for (const issue of error.errors) {
