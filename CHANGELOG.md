@@ -1,0 +1,34 @@
+# [1.3.0](https://github.com/uranium89/system-design/compare/v1.2.0...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* **learn:** add curriculum browsing and lesson reader ([22ebdcd](https://github.com/uranium89/system-design/commit/22ebdcd1a1c26fff70d8ac9abd391b410d522a1e))
+
+# [1.2.0](https://github.com/uranium89/system-design/compare/v1.1.0...v1.2.0) (2026-12-01)
+
+
+### Features
+
+* **auth:** add GitHub sign-in, profiles and protected settings ([2ca3cf8](https://github.com/uranium89/system-design/commit/2ca3cf8796c171d55f347ffe3312b31a41da003c))
+
+# [1.1.0](https://github.com/uranium89/system-design/compare/v1.0.0...v1.1.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **content:** align url-shortener competencies with the challenge filters ([9910b78](https://github.com/uranium89/system-design/commit/9910b78a6dfa6a2b6676a1c76dcedc9fa875f372))
+* **foundation:** stop prefetching routes that do not exist yet ([36031c6](https://github.com/uranium89/system-design/commit/36031c658f645cc0d564c028273ade9a099e9ce5))
+
+
+### Features
+
+* **content:** add typed curriculum model, loader and validation ([3f58b89](https://github.com/uranium89/system-design/commit/3f58b89b3e467b98b3be11cdc489b505a463aa3d))
+* **foundation:** scaffold Next.js app, design tokens, CI and release pipeline ([4e329ff](https://github.com/uranium89/system-design/commit/4e329ff1dfc2117d30a120c29517eeeb06776cba))
+
+# 1.0.0 (2026-12-01)
+
+
+### Features
+
+* **foundation:** scaffold app foundation (SDL-001) ([#13](https://github.com/uranium89/system-design/issues/13)) ([399fd93](https://github.com/uranium89/system-design/commit/399fd93d31381f82eef22d16ca1a57c8b4aecc51))
