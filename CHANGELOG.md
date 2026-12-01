@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/uranium89/system-design/compare/v1.5.1...v1.6.0) (2026-12-01)
+
+
+### Features
+
+* **canvas:** add the design editor with autosave and undo ([0ca905f](https://github.com/uranium89/system-design/commit/0ca905f399806d31f2e0e0bfec7f876754735ffb))
+
 ## [1.5.1](https://github.com/uranium89/system-design/compare/v1.5.0...v1.5.1) (2026-12-01)
 
 
