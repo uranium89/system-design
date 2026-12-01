@@ -7,12 +7,12 @@ function readNodeEnv(): NodeEnv {
 }
 
 /**
- * Public environment contract. Optional here; SDL-003 makes DATABASE_URL and
- * AUTH_SECRET required in production. When a required variable is missing we
- * throw once, at import time, naming the variable and never its value.
+ * Public environment contract. In production every listed variable is
+ * required and a missing one fails fast, naming the variable but never its
+ * value. In development and test they stay optional so the app can boot.
  */
 const nodeEnv = readNodeEnv();
-const required: string[] = [];
+const required = ["DATABASE_URL", "AUTH_SECRET", "AUTH_GITHUB_ID", "AUTH_GITHUB_SECRET"];
 
 if (nodeEnv === "production") {
   for (const name of required) {
@@ -26,8 +26,14 @@ export const env: {
   NODE_ENV: NodeEnv;
   DATABASE_URL?: string;
   AUTH_SECRET?: string;
+  AUTH_GITHUB_ID?: string;
+  AUTH_GITHUB_SECRET?: string;
+  APP_URL?: string;
 } = {
   NODE_ENV: nodeEnv,
   DATABASE_URL: process.env.DATABASE_URL,
   AUTH_SECRET: process.env.AUTH_SECRET,
+  AUTH_GITHUB_ID: process.env.AUTH_GITHUB_ID,
+  AUTH_GITHUB_SECRET: process.env.AUTH_GITHUB_SECRET,
+  APP_URL: process.env.APP_URL,
 };
