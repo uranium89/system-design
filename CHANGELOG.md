@@ -1,3 +1,10 @@
+# [1.11.0](https://github.com/uranium89/system-design/compare/v1.10.0...v1.11.0) (2026-12-01)
+
+
+### Features
+
+* **share:** add read-only design links with Open Graph preview ([76deea2](https://github.com/uranium89/system-design/commit/76deea27428d1b78f12ee0f5d83c2e715626c753))
+
 # [1.10.0](https://github.com/uranium89/system-design/compare/v1.9.0...v1.10.0) (2026-12-01)
 
 
