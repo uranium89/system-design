@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/uranium89/system-design/compare/v1.9.0...v1.10.0) (2026-12-01)
+
+
+### Features
+
+* **authoring:** add content scaffolding, rubric lint and review docs ([180490a](https://github.com/uranium89/system-design/commit/180490a40b69408efe91eb1687bdefaa527f7c54))
+
 # [1.9.0](https://github.com/uranium89/system-design/compare/v1.8.0...v1.9.0) (2026-12-01)
 
 
